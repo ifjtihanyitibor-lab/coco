@@ -1,6 +1,6 @@
-# ccmc
+# Claude Commander (`ccmc`)
 
-Midnight Commander style browser for Claude Code sessions. Instead of files, the left panel lists the
+Norton Commander style browser for Claude Code sessions. Instead of files, the left panel lists the
 directories where Claude sessions were started and the sessions of the current directory; the right panel
 previews the selected one. Enter runs `claude --resume <id>` in the session's own directory and brings you
 back to the browser when claude exits.

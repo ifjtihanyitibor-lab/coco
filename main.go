@@ -1,4 +1,4 @@
-// ccmc: a Midnight Commander style browser for Claude Code sessions.
+// Claude Commander (command: ccmc): a Norton Commander style browser for Claude Code sessions.
 // Walk the directory tree, see which sessions were started where, preview
 // them, and press Enter to run `claude --resume` in the right directory.
 package main
@@ -19,14 +19,14 @@ func main() {
 	showVer := flag.Bool("version", false, "print the version")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: ccmc [-list] [directory]\n\n"+
-			"Norton Commander style browser for Claude Code sessions; Enter resumes one.\n"+
+			"Claude Commander: Norton Commander style browser for Claude Code sessions; Enter resumes one.\n"+
 			"Settings: ~/.config/ccmc/config.json (F9 > Options > Settings).\n"+
 			"Reads $CLAUDE_CONFIG_DIR (default ~/.claude); claude binary from $CCMC_CLAUDE or PATH.\n\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
 	if *showVer {
-		fmt.Println("ccmc", version)
+		fmt.Println("Claude Commander (ccmc)", version)
 		return
 	}
 

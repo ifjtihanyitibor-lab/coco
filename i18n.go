@@ -137,8 +137,7 @@ var texts = map[string][2]string{
 	"about.text":     {aboutEN, aboutHU},
 }
 
-const aboutEN = `[::b]ccmc %s[::-]
-Claude Session Commander
+const aboutEN = `[::b]Claude Commander %s[::-]
 
 A Norton Commander style browser for
 Claude Code sessions.
@@ -152,8 +151,7 @@ Settings  %s
 Trash     %s
 Sessions  %s`
 
-const aboutHU = `[::b]ccmc %s[::-]
-Claude Session Commander
+const aboutHU = `[::b]Claude Commander %s[::-]
 
 Norton Commander stílusú böngésző
 Claude Code session-ökhöz.

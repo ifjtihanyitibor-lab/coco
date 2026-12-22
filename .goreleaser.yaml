@@ -23,7 +23,7 @@ nfpms:
     formats: [deb]
     maintainer: "ifjtihanyitibor-lab <ifjtihanyitibor-lab@users.noreply.github.com>"
     homepage: https://github.com/ifjtihanyitibor-lab/ccmc
-    description: Norton Commander style browser for Claude Code sessions.
+    description: Claude Commander, a Norton Commander style browser for Claude Code sessions.
     section: utils
     bindir: /usr/bin
 
@@ -31,7 +31,7 @@ homebrew_casks:
   - name: ccmc
     binaries: [ccmc]
     homepage: https://github.com/ifjtihanyitibor-lab/ccmc
-    description: Norton Commander style browser for Claude Code sessions
+    description: Claude Commander, a Norton Commander style browser for Claude Code sessions
     repository:
       owner: ifjtihanyitibor-lab
       name: homebrew-tap
