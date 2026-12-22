@@ -19,7 +19,8 @@ func main() {
 	showVer := flag.Bool("version", false, "print the version")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: ccmc [-list] [directory]\n\n"+
-			"Browse Claude Code sessions by directory; Enter resumes one.\n"+
+			"Norton Commander style browser for Claude Code sessions; Enter resumes one.\n"+
+			"Settings: ~/.config/ccmc/config.json (F9 > Options > Settings).\n"+
 			"Reads $CLAUDE_CONFIG_DIR (default ~/.claude); claude binary from $CCMC_CLAUDE or PATH.\n\n")
 		flag.PrintDefaults()
 	}
@@ -29,9 +30,17 @@ func main() {
 		return
 	}
 
+	cfgPath := configPath()
+	cfg := loadConfig(cfgPath)
+	lang = cfg.Lang
 	start, _ := os.Getwd()
-	if flag.NArg() > 0 {
+	switch {
+	case flag.NArg() > 0:
 		start = flag.Arg(0)
+	case cfg.StartIn == "home":
+		start, _ = os.UserHomeDir()
+	case cfg.StartIn == "last" && cfg.LastDir != "":
+		start = cfg.LastDir
 	}
 	start, _ = filepath.Abs(start)
 	root := claudeDir()
@@ -60,7 +69,7 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	if err := newApp(root, claude, start).Run(); err != nil {
+	if err := newApp(cfg, cfgPath, root, claude, start).Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "ccmc:", err)
 		os.Exit(1)
 	}

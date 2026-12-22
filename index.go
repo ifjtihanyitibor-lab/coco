@@ -31,6 +31,7 @@ type Session struct {
 	Version     string
 	ModTime     time.Time
 	Size        int64
+	Turns       int // real user prompts
 }
 
 // DisplayTitle is a one-line title, never empty.
@@ -40,7 +41,7 @@ func (s *Session) DisplayTitle() string {
 			return t
 		}
 	}
-	return "(no title)"
+	return T("no_title")
 }
 
 type rawLine struct {
@@ -98,6 +99,10 @@ func scanAll(root string) []*Session {
 
 var (
 	kUserOrAsst = [][]byte{[]byte(`"type":"user"`), []byte(`"type":"assistant"`)}
+	kUser       = []byte(`"type":"user"`)
+	kToolResult = []byte(`"tool_result"`)
+	kIsMeta     = []byte(`"isMeta":true`)
+	kSidechain  = []byte(`"isSidechain":true`)
 	kMeta       = [][]byte{[]byte(`"ai-title"`), []byte(`"custom-title"`), []byte(`"summary"`), []byte(`"last-prompt"`)}
 )
 
@@ -142,6 +147,11 @@ func scanFile(path string) *Session {
 	}
 	var aiTitle, custom, summary, firstCmd string
 	eachLine(path, func(line []byte) {
+		// Turns are counted from the raw bytes: decoding every line is slow.
+		if bytes.Contains(line, kUser) && !bytes.Contains(line, kToolResult) &&
+			!bytes.Contains(line, kIsMeta) && !bytes.Contains(line, kSidechain) {
+			s.Turns++
+		}
 		// Only the first real user prompt is needed from the (big) message lines.
 		if s.FirstPrompt == "" && containsAny(line, kUserOrAsst) {
 			// A bare slash command (/clear, /model) makes a poor title: keep
@@ -265,7 +275,7 @@ type Msg struct {
 
 // loadMessages returns the last max user/assistant messages of a transcript.
 // Consecutive assistant lines (one per content block) are merged.
-func loadMessages(path string, max int) []Msg {
+func loadMessages(path string, max int, tools bool) []Msg {
 	var msgs []Msg
 	eachLine(path, func(line []byte) {
 		if !containsAny(line, kUserOrAsst) {
@@ -279,13 +289,19 @@ func loadMessages(path string, max int) []Msg {
 			return
 		}
 		user := l.Type == "user"
-		t := contentText(l.Message.Content, !user)
+		t := contentText(l.Message.Content, tools && !user)
 		if t == "" {
 			return
 		}
 		ts, _ := time.Parse(time.RFC3339Nano, l.Timestamp)
 		if n := len(msgs); n > 0 && !user && !msgs[n-1].User {
-			msgs[n-1].Text += "\n" + t
+			prev := msgs[n-1].Text
+			sep := "\n"
+			// keep runs of tool calls on one line: [Bash] [Read] [Edit]
+			if strings.HasPrefix(t, "[") && strings.HasPrefix(prev[strings.LastIndex(prev, "\n")+1:], "[") {
+				sep = " "
+			}
+			msgs[n-1].Text = prev + sep + t
 			return
 		}
 		msgs = append(msgs, Msg{User: user, Text: t, Time: ts})

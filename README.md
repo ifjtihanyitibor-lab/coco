@@ -16,23 +16,39 @@ Needs Go 1.22+ only to build.
 
 ## Use
 
-    ccmc [directory]    # start in directory (default: current)
+    ccmc [directory]    # start in directory (default: see Settings > Start in)
     ccmc -list [dir]    # print sessions under dir, tab separated (scriptable)
+
+Norton Commander layout: menu bar (F9), the session panel with a mini status, the preview panel, and the
+function key bar.
 
 | Key | Action |
 |---|---|
-| ↑ ↓ PgUp PgDn Home End, j k | move |
-| Enter, →, l | open directory / resume session |
-| ←, Backspace, h | parent directory |
-| F5, f | resume as a fork (`--fork-session`, new session id) |
-| Tab | focus the preview (scroll it), Tab/Esc back |
+| ↑ ↓ PgUp PgDn Home End | move |
+| Enter, → | open directory / resume session |
+| ←, Backspace | parent directory |
+| Tab | panel ⇄ preview (in the preview ↑ ↓ PgUp PgDn Home End scroll) |
+| Shift+PgUp/PgDn/Home/End | scroll the preview from the panel |
+| F1 | help and about |
+| F2 | tree / flat list (flat: every session below the current directory) |
 | F3 | full-screen preview |
-| / | search titles, prompts, paths, ids below the current directory; Esc clears |
+| F5 | resume as a fork (`--fork-session`, new session id) |
+| F6 | sort: date, name, turns, size |
+| F7, / | search titles, prompts, paths, ids below the current directory; Esc clears |
+| F8, Del | delete: moves the transcript to `~/.local/share/ccmc/trash` |
+| F9 | menu |
+| F10, q | quit |
 | r, Ctrl-R | rescan |
-| q, F10 | quit |
 
-`*` marks a session that is open right now in another claude process; resuming it asks first
-(fork, resume anyway, cancel).
+`*` marks a session that is open right now in another claude process; resuming it asks first.
+Turns = real user prompts in the session.
+
+## Settings
+
+F9 > Options > Settings, stored in `~/.config/ccmc/config.json`: language (English / Magyar), theme
+(Norton blue, dark, black & white, Hercules green, Hercules amber, terminal colors), default view, sort, where the preview opens (top / bottom), date
+format (short, ISO, relative), start directory (current, last used, home), tool calls in the preview,
+confirm before resuming a running session, menu bar always visible, clock, extra claude arguments.
 
 ## Where the data comes from
 
