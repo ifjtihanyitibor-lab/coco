@@ -7,12 +7,46 @@ back to the browser when claude exits.
 
 One static binary, no runtime dependencies: runs on any Linux (Debian, Ubuntu, Mint, LMDE, amd64/arm64).
 
-## Build and install
+## Install
 
-    make install        # -> ~/.local/bin/ccmc
-    make dist           # dist/ccmc-linux-amd64, dist/ccmc-linux-arm64
+Linux and macOS, amd64 and arm64. Pick one:
 
-Needs Go 1.22+ only to build.
+**Script** (any Linux, macOS): downloads the latest release to `~/.local/bin`, checks its checksum.
+
+    curl -fsSL https://raw.githubusercontent.com/ifjtihanyitibor-lab/ccmc/main/install.sh | sh
+
+**Homebrew** (macOS, Linux):
+
+    brew install ifjtihanyitibor-lab/tap/ccmc
+
+**Debian / Ubuntu / Mint / LMDE**: the `.deb` from the
+[latest release](https://github.com/ifjtihanyitibor-lab/ccmc/releases/latest)
+(`ccmc_amd64.deb` or `ccmc_arm64.deb`):
+
+    sudo apt install ./ccmc_amd64.deb
+
+Or any archive from the release page: one static binary, no dependencies.
+
+### macOS notes
+
+- The binary is not signed with an Apple Developer ID. The script and Homebrew install it without the
+  quarantine flag, so it just runs. If you downloaded the archive with a browser, run once:
+  `xattr -d com.apple.quarantine ccmc`
+- Terminal.app gives F1–F12 to the system (brightness, volume). Press **Esc, then 1..9 / 0** for F1..F10
+  (as in mc), or Alt/Option+digit, or turn on "Use F1, F2, etc. keys as standard function keys".
+- Shift+PgUp/PgDn scroll Terminal.app itself: use Tab to move into the preview instead.
+
+## Build from source
+
+    make install        # -> ~/.local/bin/ccmc (needs Go 1.22+)
+    make dist           # static binaries for linux amd64/arm64
+
+## Release
+
+Push a tag: `git tag v0.2.0 && git push origin v0.2.0`. The `release` workflow runs GoReleaser
+(`.goreleaser.yaml`): binaries and `.deb`s on the GitHub release, the cask in
+`ifjtihanyitibor-lab/homebrew-tap` (write deploy key, secret `TAP_DEPLOY_KEY`). Tags like `v0.2.0-rc1`
+make a pre-release and leave the tap alone.
 
 ## Use
 

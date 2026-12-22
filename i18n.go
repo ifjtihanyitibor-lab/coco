@@ -186,6 +186,7 @@ const helpEN = `[::b]Panel[::-]
   F3  zoom the preview     F8  delete (to the trash)
   F5  fork (new id)        F9  menu
   r   rescan               F10 quit (also q)
+  Esc then 1..9, 0         F1..F10 (when the terminal keeps the F keys)
 
 [::b]Tree / flat[::-]
   Tree shows the directories that have sessions and the sessions
@@ -210,6 +211,7 @@ const helpHU = `[::b]Panel[::-]
   F3  előnézet nagyítása   F8  törlés (lomtárba)
   F5  elágaztatás (új id)  F9  menü
   r   újraolvasás          F10 kilépés (q is)
+  Esc, utána 1..9, 0       F1..F10 (ha a terminál elveszi az F-billentyűket)
 
 [::b]Fa / lapos lista[::-]
   A fa a session-öket tartalmazó könyvtárakat és az itt indított

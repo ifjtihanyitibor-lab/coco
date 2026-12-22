@@ -59,6 +59,7 @@ type App struct {
 	cache        map[string]previewCache
 	th           Theme
 	modal        bool // a dialog is open
+	escAt        time.Time
 
 	app     *tview.Application
 	pages   *tview.Pages
@@ -697,6 +698,7 @@ func (a *App) globalKeys(ev *tcell.EventKey) *tcell.EventKey {
 	if a.modal || a.menuOpen >= 0 {
 		return ev
 	}
+	ev = a.fkeyAlias(ev)
 	switch ev.Key() {
 	case tcell.KeyF1:
 		a.showHelp()
@@ -709,6 +711,28 @@ func (a *App) globalKeys(ev *tcell.EventKey) *tcell.EventKey {
 		return nil
 	}
 	return ev
+}
+
+// fkeyAlias turns Esc+digit (and Alt+digit) into F1..F10, as in mc: on macOS
+// the function keys are often taken by the system (brightness, volume).
+func (a *App) fkeyAlias(ev *tcell.EventKey) *tcell.EventKey {
+	if ev.Key() == tcell.KeyEsc {
+		a.escAt = time.Now()
+		return ev
+	}
+	if ev.Key() != tcell.KeyRune || ev.Rune() < '0' || ev.Rune() > '9' || a.app.GetFocus() == a.input {
+		return ev
+	}
+	alt := ev.Modifiers()&tcell.ModAlt != 0
+	if !alt && time.Since(a.escAt) > 1500*time.Millisecond {
+		return ev
+	}
+	a.escAt = time.Time{}
+	n := int(ev.Rune() - '0')
+	if n == 0 {
+		n = 10
+	}
+	return tcell.NewEventKey(tcell.KeyF1+tcell.Key(n-1), 0, tcell.ModNone)
 }
 
 func (a *App) panelKeys(ev *tcell.EventKey) *tcell.EventKey {
