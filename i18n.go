@@ -111,7 +111,7 @@ var texts = map[string][2]string{
 	"s.menubar":      {"Always show the menu bar", "Menüsor mindig látszik"},
 	"s.clock":        {"Clock in the menu bar", "Óra a menüsorban"},
 	"s.extra":        {"Extra claude arguments", "Extra claude kapcsolók"},
-	"theme.norton":   {"Norton (blue)", "Norton (kék)"},
+	"theme.midnight": {"Midnight (blue)", "Midnight (kék)"},
 	"theme.dark":     {"Dark", "Sötét"},
 	"theme.mono":     {"Black & white", "Fekete-fehér"},
 	"theme.hgreen":   {"Hercules green", "Hercules zöld"},
@@ -137,10 +137,10 @@ var texts = map[string][2]string{
 	"about.text":     {aboutEN, aboutHU},
 }
 
-const aboutEN = `[::b]Claude Commander %s[::-]
+const aboutEN = `[::b]Conversation Commander %s[::-]
 
-A Norton Commander style browser for
-Claude Code sessions.
+A Midnight Commander style browser
+for Claude Code sessions.
 
 Walk the directories: the panel lists the
 Claude sessions started in each. Enter
@@ -151,9 +151,9 @@ Settings  %s
 Trash     %s
 Sessions  %s`
 
-const aboutHU = `[::b]Claude Commander %s[::-]
+const aboutHU = `[::b]Conversation Commander %s[::-]
 
-Norton Commander stílusú böngésző
+Midnight Commander stílusú böngésző
 Claude Code session-ökhöz.
 
 Járd be a könyvtárakat: a panel mutatja,

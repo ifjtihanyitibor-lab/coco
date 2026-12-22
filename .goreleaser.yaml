@@ -1,7 +1,7 @@
 # Release: push a tag (git tag v0.1.0 && git push --tags); .github/workflows/release.yml runs this.
 # Local dry run: goreleaser release --snapshot --clean
 version: 2
-project_name: ccmc
+project_name: coco
 
 builds:
   - env: [CGO_ENABLED=0]
@@ -22,16 +22,16 @@ nfpms:
   - file_name_template: "{{ .ProjectName }}_{{ .Arch }}"
     formats: [deb]
     maintainer: "ifjtihanyitibor-lab <ifjtihanyitibor-lab@users.noreply.github.com>"
-    homepage: https://github.com/ifjtihanyitibor-lab/ccmc
-    description: Claude Commander, a Norton Commander style browser for Claude Code sessions.
+    homepage: https://github.com/ifjtihanyitibor-lab/coco
+    description: Conversation Commander, a Midnight Commander style browser for Claude Code sessions.
     section: utils
     bindir: /usr/bin
 
 homebrew_casks:
-  - name: ccmc
-    binaries: [ccmc]
-    homepage: https://github.com/ifjtihanyitibor-lab/ccmc
-    description: Claude Commander, a Norton Commander style browser for Claude Code sessions
+  - name: coco
+    binaries: [coco]
+    homepage: https://github.com/ifjtihanyitibor-lab/coco
+    description: Conversation Commander, a Midnight Commander style browser for Claude Code sessions
     repository:
       owner: ifjtihanyitibor-lab
       name: homebrew-tap
@@ -39,7 +39,7 @@ homebrew_casks:
       git:
         url: git@github.com:ifjtihanyitibor-lab/homebrew-tap.git
         private_key: "{{ .Env.TAP_DEPLOY_KEY }}"
-    commit_msg_template: "ccmc {{ .Tag }}"
+    commit_msg_template: "coco {{ .Tag }}"
     skip_upload: auto # no tap update for pre-releases (v0.1.0-rc1)
     # The binary is not signed by an Apple Developer ID: drop the quarantine
     # flag so Gatekeeper lets it run.
@@ -47,7 +47,7 @@ homebrew_casks:
       post:
         install_steps: |
           on_macos do
-            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/ccmc"]
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/coco"]
           end
 
 release:

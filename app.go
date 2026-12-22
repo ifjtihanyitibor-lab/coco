@@ -935,7 +935,7 @@ func (a *App) launch(s *Session, fork bool) {
 	args = append(args, strings.Fields(a.cfg.ExtraArgs)...)
 	var runErr error
 	a.app.Suspend(func() {
-		fmt.Printf("ccmc: cd %s && claude %s\n", s.Cwd, strings.Join(args, " "))
+		fmt.Printf("coco: cd %s && claude %s\n", s.Cwd, strings.Join(args, " "))
 		// Catch SIGINT/SIGQUIT so a Ctrl-C meant for claude cannot kill the
 		// browser; catching (unlike ignoring) is not inherited by claude.
 		sig := make(chan os.Signal, 1)

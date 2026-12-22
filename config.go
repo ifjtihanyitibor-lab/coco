@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 )
 
-// Config is stored as JSON in $XDG_CONFIG_HOME/ccmc/config.json.
+// Config is stored as JSON in $XDG_CONFIG_HOME/coco/config.json.
 type Config struct {
 	Lang           string `json:"lang"`        // en | hu
-	Theme          string `json:"theme"`       // norton | dark | terminal
+	Theme          string `json:"theme"`       // midnight | dark | mono | hgreen | hamber | terminal
 	View           string `json:"view"`        // tree | flat
 	Sort           string `json:"sort"`        // date | name | turns | size
 	PreviewAt      string `json:"preview_at"`  // top | bottom
@@ -25,7 +25,7 @@ type Config struct {
 
 func defaultConfig() *Config {
 	return &Config{
-		Lang: "en", Theme: "norton", View: "tree", Sort: "date", PreviewAt: "top",
+		Lang: "en", Theme: "midnight", View: "tree", Sort: "date", PreviewAt: "top",
 		DateFormat: "short", StartIn: "current", ShowTools: true, ConfirmRunning: true,
 		MenuBar: true, Clock: true,
 	}
@@ -37,7 +37,7 @@ func configPath() string {
 		h, _ := os.UserHomeDir()
 		d = filepath.Join(h, ".config")
 	}
-	return filepath.Join(d, "ccmc", "config.json")
+	return filepath.Join(d, "coco", "config.json")
 }
 
 func dataDir() string {
@@ -46,14 +46,23 @@ func dataDir() string {
 		h, _ := os.UserHomeDir()
 		d = filepath.Join(h, ".local", "share")
 	}
-	return filepath.Join(d, "ccmc")
+	return filepath.Join(d, "coco")
 }
 
-// loadConfig returns the defaults overlaid with the file, if any.
+// loadConfig returns the defaults overlaid with the file, if any. Before the
+// rename to coco the file was ccmc/config.json: it is read if there is no
+// new one yet (the next save writes the new path).
 func loadConfig(path string) *Config {
 	c := defaultConfig()
-	if b, err := os.ReadFile(path); err == nil {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		b, err = os.ReadFile(filepath.Join(filepath.Dir(filepath.Dir(path)), "ccmc", "config.json"))
+	}
+	if err == nil {
 		json.Unmarshal(b, c)
+	}
+	if c.Theme == "norton" {
+		c.Theme = "midnight"
 	}
 	return c
 }

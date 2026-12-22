@@ -1,4 +1,4 @@
-module github.com/ifjtihanyitibor-lab/ccmc
+module github.com/ifjtihanyitibor-lab/coco
 
 go 1.27.5
 

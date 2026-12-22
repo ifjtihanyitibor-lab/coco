@@ -1,4 +1,4 @@
-// Claude Commander (command: ccmc): a Norton Commander style browser for Claude Code sessions.
+// Conversation Commander (command: coco): a Midnight Commander style browser for Claude Code sessions.
 // Walk the directory tree, see which sessions were started where, preview
 // them, and press Enter to run `claude --resume` in the right directory.
 package main
@@ -18,15 +18,15 @@ func main() {
 	list := flag.Bool("list", false, "print the sessions (tab separated) instead of opening the browser")
 	showVer := flag.Bool("version", false, "print the version")
 	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: ccmc [-list] [directory]\n\n"+
-			"Claude Commander: Norton Commander style browser for Claude Code sessions; Enter resumes one.\n"+
-			"Settings: ~/.config/ccmc/config.json (F9 > Options > Settings).\n"+
-			"Reads $CLAUDE_CONFIG_DIR (default ~/.claude); claude binary from $CCMC_CLAUDE or PATH.\n\n")
+		fmt.Fprintf(os.Stderr, "usage: coco [-list] [directory]\n\n"+
+			"Conversation Commander: Midnight Commander style browser for Claude Code sessions; Enter resumes one.\n"+
+			"Settings: ~/.config/coco/config.json (F9 > Options > Settings).\n"+
+			"Reads $CLAUDE_CONFIG_DIR (default ~/.claude); claude binary from $COCO_CLAUDE or PATH.\n\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
 	if *showVer {
-		fmt.Println("Claude Commander (ccmc)", version)
+		fmt.Println("Conversation Commander (coco)", version)
 		return
 	}
 
@@ -61,16 +61,19 @@ func main() {
 		return
 	}
 
-	claude := os.Getenv("CCMC_CLAUDE")
+	claude := os.Getenv("COCO_CLAUDE")
+	if claude == "" {
+		claude = os.Getenv("CCMC_CLAUDE") // the name before the rename to coco
+	}
 	if claude == "" {
 		var err error
 		if claude, err = exec.LookPath("claude"); err != nil {
-			fmt.Fprintln(os.Stderr, "ccmc: claude is not on PATH (set CCMC_CLAUDE)")
+			fmt.Fprintln(os.Stderr, "coco: claude is not on PATH (set COCO_CLAUDE)")
 			os.Exit(1)
 		}
 	}
 	if err := newApp(cfg, cfgPath, root, claude, start).Run(); err != nil {
-		fmt.Fprintln(os.Stderr, "ccmc:", err)
+		fmt.Fprintln(os.Stderr, "coco:", err)
 		os.Exit(1)
 	}
 }

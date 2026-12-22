@@ -14,7 +14,7 @@ type Theme struct {
 	DlgBg, DlgFg, FieldBg, FieldFg, ErrBg, ErrFg           tcell.Color
 }
 
-var themeNames = []string{"norton", "dark", "mono", "hgreen", "hamber", "terminal"}
+var themeNames = []string{"midnight", "dark", "mono", "hgreen", "hamber", "terminal"}
 
 // phosphor builds a Hercules style monochrome theme from three shades of one
 // phosphor color: bright, normal and dim on black, reverse video for bars.
@@ -32,7 +32,7 @@ func phosphor(bright, normal, dim tcell.Color) Theme {
 }
 
 var themes = map[string]Theme{
-	"norton": {
+	"midnight": {
 		Bg: tcell.ColorNavy, Fg: tcell.ColorAqua, Dir: tcell.ColorWhite, Header: tcell.ColorYellow,
 		Border: tcell.ColorAqua, Dim: tcell.ColorTeal, Running: tcell.ColorYellow, User: tcell.ColorYellow,
 		Title: tcell.ColorWhite,
@@ -88,11 +88,11 @@ func themeByName(n string) Theme {
 	if t, ok := themes[n]; ok {
 		return t
 	}
-	return themes["norton"]
+	return themes["midnight"]
 }
 
 // applyGlobal sets tview's defaults, used by widgets created afterwards.
-// Borders are always double lined, as in Norton Commander.
+// Borders are always double lined, as in the classic commanders.
 func (t Theme) applyGlobal() {
 	tview.Styles.PrimitiveBackgroundColor = t.Bg
 	tview.Styles.ContrastBackgroundColor = t.FieldBg

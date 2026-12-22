@@ -1,10 +1,10 @@
 #!/bin/sh
-# ccmc installer for Linux and macOS (amd64, arm64).
+# coco (Conversation Commander) installer for Linux and macOS (amd64, arm64).
 #
-#   curl -fsSL https://raw.githubusercontent.com/ifjtihanyitibor-lab/ccmc/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/ifjtihanyitibor-lab/coco/main/install.sh | sh
 #
-# CCMC_VERSION=v0.1.0   install that release instead of the latest
-# CCMC_BIN_DIR=/path    install there (default ~/.local/bin)
+# COCO_VERSION=v0.1.0   install that release instead of the latest
+# COCO_BIN_DIR=/path    install there (default ~/.local/bin)
 # GITHUB_TOKEN=...      download through the API, for a private repository
 #                       (e.g. GITHUB_TOKEN=$(gh auth token) sh install.sh)
 #
@@ -12,11 +12,11 @@
 # without an Apple Developer signature.
 set -eu
 
-REPO=ifjtihanyitibor-lab/ccmc
-BIN_DIR=${CCMC_BIN_DIR:-$HOME/.local/bin}
-VERSION=${CCMC_VERSION:-latest}
+REPO=ifjtihanyitibor-lab/coco
+BIN_DIR=${COCO_BIN_DIR:-$HOME/.local/bin}
+VERSION=${COCO_VERSION:-latest}
 
-die() { echo "ccmc install: $*" >&2; exit 1; }
+die() { echo "coco install: $*" >&2; exit 1; }
 
 case $(uname -s) in
 Linux) os=linux ;;
@@ -30,7 +30,7 @@ aarch64 | arm64) arch=arm64 ;;
 esac
 command -v curl >/dev/null || die "curl is needed"
 
-asset=ccmc_${os}_${arch}.tar.gz
+asset=coco_${os}_${arch}.tar.gz
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -57,7 +57,7 @@ fetch() {
 	fi
 }
 
-echo "ccmc: downloading $asset ($VERSION)"
+echo "coco: downloading $asset ($VERSION)"
 fetch "$asset" "$tmp/$asset"
 fetch checksums.txt "$tmp/checksums.txt"
 
@@ -69,13 +69,13 @@ else
 fi
 [ -n "$want" ] && [ "$want" = "$got" ] || die "checksum mismatch for $asset"
 
-tar -xzf "$tmp/$asset" -C "$tmp" ccmc
+tar -xzf "$tmp/$asset" -C "$tmp" coco
 mkdir -p "$BIN_DIR"
-install -m 755 "$tmp/ccmc" "$BIN_DIR/ccmc"
-[ "$os" = darwin ] && xattr -d com.apple.quarantine "$BIN_DIR/ccmc" 2>/dev/null || true
+install -m 755 "$tmp/coco" "$BIN_DIR/coco"
+[ "$os" = darwin ] && xattr -d com.apple.quarantine "$BIN_DIR/coco" 2>/dev/null || true
 
-echo "ccmc: installed $("$BIN_DIR/ccmc" -version) to $BIN_DIR/ccmc"
+echo "coco: installed $("$BIN_DIR/coco" -version) to $BIN_DIR/coco"
 case ":$PATH:" in
 *":$BIN_DIR:"*) ;;
-*) echo "ccmc: add $BIN_DIR to your PATH, e.g. echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.profile" ;;
+*) echo "coco: add $BIN_DIR to your PATH, e.g. echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.profile" ;;
 esac
