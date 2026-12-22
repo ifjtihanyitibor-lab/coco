@@ -4,7 +4,8 @@ version: 2
 project_name: coco
 
 builds:
-  - env: [CGO_ENABLED=0]
+  - main: ./cmd/coco
+    env: [CGO_ENABLED=0]
     goos: [linux, darwin]
     goarch: [amd64, arm64]
     flags: [-trimpath]

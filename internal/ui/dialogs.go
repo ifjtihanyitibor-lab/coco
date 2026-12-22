@@ -1,4 +1,4 @@
-package main
+package ui
 
 import (
 	"fmt"
@@ -79,7 +79,7 @@ func (a *App) textDialog(title, text string, w, h int) {
 }
 
 func (a *App) aboutText() string {
-	return fmt.Sprintf(T("about.text"), version, tildify(a.cfgPath), tildify(a.trashDir()),
+	return fmt.Sprintf(T("about.text"), Version, tildify(a.cfgPath), tildify(a.trashDir()),
 		tildify(a.root)+"/projects")
 }
 
@@ -159,7 +159,7 @@ func (a *App) showSettings() {
 
 // applyConfig stores the config and rebuilds the UI with it.
 func (a *App) applyConfig() {
-	if err := a.cfg.save(a.cfgPath); err != nil {
+	if err := a.cfg.Save(a.cfgPath); err != nil {
 		defer a.message(Tf("save_fail", err.Error()), true)
 	}
 	a.cache = map[string]previewCache{}

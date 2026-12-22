@@ -40,6 +40,16 @@ Or any archive from the release page: one static binary, no dependencies.
 
     make install        # -> ~/.local/bin/coco (needs Go 1.22+)
     make dist           # static binaries for linux amd64/arm64
+    go install github.com/ifjtihanyitibor-lab/coco/cmd/coco@latest
+
+Layout:
+
+    cmd/coco/           main: flags, -list, starts the UI
+    internal/config/    settings file (~/.config/coco/config.json)
+    internal/i18n/      English and Hungarian texts
+    internal/session/   reads Claude Code transcripts, running sessions
+    internal/ui/        the commander interface (panels, menu, dialogs, themes)
+    install.sh          release installer (stays at the root: its URL is in use)
 
 ## Release
 

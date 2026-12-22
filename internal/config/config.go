@@ -1,4 +1,5 @@
-package main
+// Package config loads and saves coco's settings.
+package config
 
 import (
 	"encoding/json"
@@ -23,7 +24,7 @@ type Config struct {
 	ExtraArgs      string `json:"extra_args"` // appended to every claude call
 }
 
-func defaultConfig() *Config {
+func Default() *Config {
 	return &Config{
 		Lang: "en", Theme: "midnight", View: "tree", Sort: "date", PreviewAt: "top",
 		DateFormat: "short", StartIn: "current", ShowTools: true, ConfirmRunning: true,
@@ -31,7 +32,8 @@ func defaultConfig() *Config {
 	}
 }
 
-func configPath() string {
+// Path is the settings file: $XDG_CONFIG_HOME/coco/config.json.
+func Path() string {
 	d := os.Getenv("XDG_CONFIG_HOME")
 	if d == "" {
 		h, _ := os.UserHomeDir()
@@ -40,7 +42,8 @@ func configPath() string {
 	return filepath.Join(d, "coco", "config.json")
 }
 
-func dataDir() string {
+// DataDir is coco's data directory (the trash lives here).
+func DataDir() string {
 	d := os.Getenv("XDG_DATA_HOME")
 	if d == "" {
 		h, _ := os.UserHomeDir()
@@ -49,11 +52,11 @@ func dataDir() string {
 	return filepath.Join(d, "coco")
 }
 
-// loadConfig returns the defaults overlaid with the file, if any. Before the
+// Load returns the defaults overlaid with the file, if any. Before the
 // rename to coco the file was ccmc/config.json: it is read if there is no
 // new one yet (the next save writes the new path).
-func loadConfig(path string) *Config {
-	c := defaultConfig()
+func Load(path string) *Config {
+	c := Default()
 	b, err := os.ReadFile(path)
 	if err != nil {
 		b, err = os.ReadFile(filepath.Join(filepath.Dir(filepath.Dir(path)), "ccmc", "config.json"))
@@ -67,7 +70,8 @@ func loadConfig(path string) *Config {
 	return c
 }
 
-func (c *Config) save(path string) error {
+// Save writes the config atomically.
+func (c *Config) Save(path string) error {
 	b, err := json.MarshalIndent(c, "", "  ")
 	if err != nil {
 		return err

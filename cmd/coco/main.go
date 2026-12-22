@@ -10,6 +10,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/ifjtihanyitibor-lab/coco/internal/config"
+	"github.com/ifjtihanyitibor-lab/coco/internal/i18n"
+	"github.com/ifjtihanyitibor-lab/coco/internal/session"
+	"github.com/ifjtihanyitibor-lab/coco/internal/ui"
 )
 
 var version = "dev"
@@ -30,9 +35,9 @@ func main() {
 		return
 	}
 
-	cfgPath := configPath()
-	cfg := loadConfig(cfgPath)
-	lang = cfg.Lang
+	cfgPath := config.Path()
+	cfg := config.Load(cfgPath)
+	i18n.SetLang(cfg.Lang)
 	start, _ := os.Getwd()
 	switch {
 	case flag.NArg() > 0:
@@ -43,12 +48,12 @@ func main() {
 		start = cfg.LastDir
 	}
 	start, _ = filepath.Abs(start)
-	root := claudeDir()
+	root := session.ClaudeDir()
 
 	if *list {
-		run := runningSessions(root)
-		for _, s := range scanAll(root) {
-			if !under(s.Cwd, start) {
+		run := session.Running(root)
+		for _, s := range session.ScanAll(root) {
+			if !session.Under(s.Cwd, start) {
 				continue
 			}
 			mark := ""
@@ -72,7 +77,8 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	if err := newApp(cfg, cfgPath, root, claude, start).Run(); err != nil {
+	ui.Version = version
+	if err := ui.New(cfg, cfgPath, root, claude, start).Run(); err != nil {
 		fmt.Fprintln(os.Stderr, "coco:", err)
 		os.Exit(1)
 	}

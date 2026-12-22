@@ -1,4 +1,5 @@
-package main
+// Package ui is the Norton Commander style terminal interface.
+package ui
 
 import (
 	"fmt"
@@ -13,6 +14,10 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
+
+	"github.com/ifjtihanyitibor-lab/coco/internal/config"
+	"github.com/ifjtihanyitibor-lab/coco/internal/i18n"
+	"github.com/ifjtihanyitibor-lab/coco/internal/session"
 )
 
 type entryKind int
@@ -28,7 +33,7 @@ type entry struct {
 	name  string // dir name, or ".."
 	path  string // dir path
 	count int    // sessions under a dir
-	s     *Session
+	s     *session.Session
 }
 
 func (e entry) key() string {
@@ -41,11 +46,11 @@ func (e entry) key() string {
 type previewCache struct {
 	mod   time.Time
 	tools bool
-	msgs  []Msg
+	msgs  []session.Msg
 }
 
 type App struct {
-	cfg          *Config
+	cfg          *config.Config
 	cfgPath      string
 	root, claude string
 	dir          string
@@ -53,7 +58,7 @@ type App struct {
 	searching    bool
 	menuOpen     int // index of the open menu, -1 if none
 	zoomed       bool
-	sessions     []*Session
+	sessions     []*session.Session
 	running      map[string]int
 	entries      []entry
 	cache        map[string]previewCache
@@ -74,7 +79,8 @@ type App struct {
 	input   *tview.InputField
 }
 
-func newApp(cfg *Config, cfgPath, root, claude, start string) *App {
+// New creates the browser; Run starts it.
+func New(cfg *config.Config, cfgPath, root, claude, start string) *App {
 	a := &App{cfg: cfg, cfgPath: cfgPath, root: root, claude: claude, menuOpen: -1,
 		cache: map[string]previewCache{}}
 	a.app = tview.NewApplication()
@@ -89,7 +95,7 @@ func newApp(cfg *Config, cfgPath, root, claude, start string) *App {
 func (a *App) Run() error {
 	err := a.app.Run()
 	a.cfg.LastDir = a.dir
-	a.cfg.save(a.cfgPath)
+	a.cfg.Save(a.cfgPath)
 	return err
 }
 
@@ -102,8 +108,8 @@ func (a *App) clock() {
 }
 
 func (a *App) reload() {
-	a.sessions = scanAll(a.root)
-	a.running = runningSessions(a.root)
+	a.sessions = session.ScanAll(a.root)
+	a.running = session.Running(a.root)
 }
 
 // startDir: the requested directory if any session lives under it, otherwise
@@ -111,7 +117,7 @@ func (a *App) reload() {
 func (a *App) startDir(start string) string {
 	start = filepath.Clean(start)
 	for _, s := range a.sessions {
-		if under(s.Cwd, start) {
+		if session.Under(s.Cwd, start) {
 			return start
 		}
 	}
@@ -120,16 +126,11 @@ func (a *App) startDir(start string) string {
 	}
 	common := a.sessions[0].Cwd
 	for _, s := range a.sessions[1:] {
-		for !under(s.Cwd, common) {
+		for !session.Under(s.Cwd, common) {
 			common = filepath.Dir(common)
 		}
 	}
 	return common
-}
-
-// under reports whether p is dir or inside it.
-func under(p, dir string) bool {
-	return p == dir || dir == "/" || strings.HasPrefix(p, dir+"/")
 }
 
 // ---------------------------------------------------------------- layout
@@ -137,7 +138,7 @@ func under(p, dir string) bool {
 // build (re)creates every widget from the config: used at start and after
 // the theme or the language changed.
 func (a *App) build(selectKey string) {
-	lang = a.cfg.Lang
+	i18n.SetLang(a.cfg.Lang)
 	a.th = themeByName(a.cfg.Theme)
 	a.th.applyGlobal()
 	th := a.th
@@ -301,7 +302,7 @@ func (a *App) buildEntries() []entry {
 	if a.flat() {
 		q := strings.ToLower(a.filter)
 		for _, s := range a.sessions {
-			if !under(s.Cwd, a.dir) {
+			if !session.Under(s.Cwd, a.dir) {
 				continue
 			}
 			if q != "" {
@@ -326,7 +327,7 @@ func (a *App) buildEntries() []entry {
 		switch {
 		case s.Cwd == a.dir:
 			sess = append(sess, entry{kind: kSession, s: s})
-		case under(s.Cwd, a.dir):
+		case session.Under(s.Cwd, a.dir):
 			rel := strings.TrimPrefix(strings.TrimPrefix(s.Cwd, a.dir), "/")
 			dirs[strings.SplitN(rel, "/", 2)[0]]++
 		}
@@ -344,13 +345,15 @@ func (a *App) buildEntries() []entry {
 }
 
 func (a *App) sortSessions(es []entry) {
-	less := map[string]func(x, y *Session) bool{
-		"name":  func(x, y *Session) bool { return strings.ToLower(x.DisplayTitle()) < strings.ToLower(y.DisplayTitle()) },
-		"turns": func(x, y *Session) bool { return x.Turns > y.Turns },
-		"size":  func(x, y *Session) bool { return x.Size > y.Size },
+	less := map[string]func(x, y *session.Session) bool{
+		"name": func(x, y *session.Session) bool {
+			return strings.ToLower(x.DisplayTitle()) < strings.ToLower(y.DisplayTitle())
+		},
+		"turns": func(x, y *session.Session) bool { return x.Turns > y.Turns },
+		"size":  func(x, y *session.Session) bool { return x.Size > y.Size },
 	}[a.cfg.Sort]
 	if less == nil {
-		less = func(x, y *Session) bool { return x.ModTime.After(y.ModTime) }
+		less = func(x, y *session.Session) bool { return x.ModTime.After(y.ModTime) }
 	}
 	sort.SliceStable(es, func(i, j int) bool { return less(es[i].s, es[j].s) })
 }
@@ -502,7 +505,7 @@ func (a *App) updateStatus() {
 func (a *App) countUnder(dir string) int {
 	n := 0
 	for _, s := range a.sessions {
-		if under(s.Cwd, dir) {
+		if session.Under(s.Cwd, dir) {
 			n++
 		}
 	}
@@ -546,7 +549,7 @@ func (a *App) showPreview() {
 		fmt.Fprintf(&b, "[%s::b]%s[-::-]\n\n", tag(th.Dir), tview.Escape(tildify(e.path)))
 		n := 0
 		for _, s := range a.sessions {
-			if under(s.Cwd, e.path) {
+			if session.Under(s.Cwd, e.path) {
 				if n < 20 {
 					fmt.Fprintf(&b, "[%s]%s[-] %s\n", tag(th.Dim), a.fmtTime(s.ModTime), tview.Escape(s.DisplayTitle()))
 				}
@@ -575,7 +578,7 @@ func (a *App) showPreview() {
 
 	c, ok := a.cache[s.Path]
 	if !ok || !c.mod.Equal(s.ModTime) || c.tools != a.cfg.ShowTools {
-		c = previewCache{mod: s.ModTime, tools: a.cfg.ShowTools, msgs: loadMessages(s.Path, 5000, a.cfg.ShowTools)}
+		c = previewCache{mod: s.ModTime, tools: a.cfg.ShowTools, msgs: session.LoadMessages(s.Path, 5000, a.cfg.ShowTools)}
 		a.cache[s.Path] = c
 	}
 	for _, m := range c.msgs {
@@ -838,13 +841,13 @@ func (a *App) toggleView() {
 	} else {
 		a.cfg.View = "flat"
 	}
-	a.cfg.save(a.cfgPath)
+	a.cfg.Save(a.cfgPath)
 	a.refresh(a.currentKey())
 }
 
 func (a *App) setSort(s string) {
 	a.cfg.Sort = s
-	a.cfg.save(a.cfgPath)
+	a.cfg.Save(a.cfgPath)
 	a.refresh(a.currentKey())
 }
 
@@ -905,7 +908,7 @@ func (a *App) openCurrent(fork bool) {
 	}
 }
 
-func (a *App) resume(s *Session, fork bool) {
+func (a *App) resume(s *session.Session, fork bool) {
 	if _, err := os.Stat(s.Cwd); err != nil {
 		a.message(Tf("dir_gone", s.Cwd), true)
 		return
@@ -927,7 +930,7 @@ func (a *App) resume(s *Session, fork bool) {
 
 // launch runs claude in the session's directory with the TUI suspended,
 // then comes back to the browser.
-func (a *App) launch(s *Session, fork bool) {
+func (a *App) launch(s *session.Session, fork bool) {
 	args := []string{"--resume", s.ID}
 	if fork {
 		args = append(args, "--fork-session")
@@ -959,7 +962,7 @@ func (a *App) launch(s *Session, fork bool) {
 	}
 }
 
-func (a *App) trashDir() string { return filepath.Join(dataDir(), "trash") }
+func (a *App) trashDir() string { return filepath.Join(config.DataDir(), "trash") }
 
 func (a *App) deleteCurrent() {
 	e := a.current()
@@ -993,7 +996,7 @@ func (a *App) deleteCurrent() {
 
 // trashSession moves the transcript, and the session's side folder
 // (subagents, tool results) if there is one, into the trash.
-func trashSession(s *Session, trash string) error {
+func trashSession(s *session.Session, trash string) error {
 	dst := filepath.Join(trash, filepath.Base(filepath.Dir(s.Path)))
 	if err := os.MkdirAll(dst, 0o755); err != nil {
 		return err
@@ -1028,7 +1031,7 @@ func truncate(s string, max int) string {
 }
 
 func tildify(p string) string {
-	if h, err := os.UserHomeDir(); err == nil && h != "/" && under(p, h) {
+	if h, err := os.UserHomeDir(); err == nil && h != "/" && session.Under(p, h) {
 		return "~" + strings.TrimPrefix(p, h)
 	}
 	return p

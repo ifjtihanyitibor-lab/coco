@@ -1,8 +1,12 @@
-package main
+// Package i18n holds the English and Hungarian UI texts.
+package i18n
 
 import "fmt"
 
 var lang = "en"
+
+// SetLang selects the language of T: "en" or "hu".
+func SetLang(l string) { lang = l }
 
 // T returns the text for key in the current language (English as fallback).
 func T(key string) string {

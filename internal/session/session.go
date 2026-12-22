@@ -1,8 +1,8 @@
-package main
-
-// Reads Claude Code's session transcripts (~/.claude/projects/*/*.jsonl).
+// Package session reads Claude Code's session transcripts (~/.claude/projects/*/*.jsonl).
 // The format is internal to Claude Code and undocumented: every field is
 // optional here and unknown line types are skipped.
+
+package session
 
 import (
 	"bufio"
@@ -16,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/ifjtihanyitibor-lab/coco/internal/i18n"
 )
 
 type Session struct {
@@ -39,7 +41,7 @@ func (s *Session) DisplayTitle() string {
 			return t
 		}
 	}
-	return T("no_title")
+	return i18n.T("no_title")
 }
 
 type rawLine struct {
@@ -60,7 +62,8 @@ type rawLine struct {
 	LastPrompt  string `json:"lastPrompt"`
 }
 
-func claudeDir() string {
+// ClaudeDir is Claude Code's config directory: $CLAUDE_CONFIG_DIR or ~/.claude.
+func ClaudeDir() string {
 	if d := os.Getenv("CLAUDE_CONFIG_DIR"); d != "" {
 		return d
 	}
@@ -68,9 +71,9 @@ func claudeDir() string {
 	return filepath.Join(h, ".claude")
 }
 
-// scanAll indexes every session that has at least one real user prompt,
+// ScanAll indexes every session that has at least one real user prompt,
 // newest first.
-func scanAll(root string) []*Session {
+func ScanAll(root string) []*Session {
 	files, _ := filepath.Glob(filepath.Join(root, "projects", "*", "*.jsonl"))
 	res := make([]*Session, len(files))
 	sem := make(chan struct{}, runtime.NumCPU())
@@ -271,9 +274,9 @@ type Msg struct {
 	Time time.Time
 }
 
-// loadMessages returns the last max user/assistant messages of a transcript.
+// LoadMessages returns the last max user/assistant messages of a transcript.
 // Consecutive assistant lines (one per content block) are merged.
-func loadMessages(path string, max int, tools bool) []Msg {
+func LoadMessages(path string, max int, tools bool) []Msg {
 	var msgs []Msg
 	eachLine(path, func(line []byte) {
 		if !containsAny(line, kUserOrAsst) {
@@ -313,9 +316,9 @@ func loadMessages(path string, max int, tools bool) []Msg {
 	return msgs
 }
 
-// runningSessions maps session id -> pid for Claude processes that are alive,
+// Running maps session id -> pid for Claude processes that are alive,
 // from ~/.claude/sessions/<pid>.json.
-func runningSessions(root string) map[string]int {
+func Running(root string) map[string]int {
 	out := map[string]int{}
 	files, _ := filepath.Glob(filepath.Join(root, "sessions", "*.json"))
 	for _, f := range files {
@@ -343,4 +346,9 @@ func oneLine(s string, max int) string {
 		s = string(r[:max-1]) + "…"
 	}
 	return s
+}
+
+// Under reports whether p is dir or inside it.
+func Under(p, dir string) bool {
+	return p == dir || dir == "/" || strings.HasPrefix(p, dir+"/")
 }
