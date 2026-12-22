@@ -630,7 +630,7 @@ func (a *App) drawKeybar(sc tcell.Screen, x, y, w, h int) (int, int, int, int) {
 	if a.cfg.View == "flat" {
 		view = "k.tree"
 	}
-	labels := []string{T("k.help"), T(view), T("k.preview"), "", T("k.fork"), T("k.sort"), T("k.search"),
+	labels := []string{T("k.help"), T(view), T("k.preview"), T("k.sort"), T("k.fork"), T("k.rename"), T("k.search"),
 		T("k.delete"), T("k.menu"), T("k.quit")}
 	th := a.th
 	slot := w / 10
@@ -759,8 +759,10 @@ func (a *App) panelKeys(ev *tcell.EventKey) *tcell.EventKey {
 		a.toggleZoom()
 	case tcell.KeyF5:
 		a.openCurrent(true)
-	case tcell.KeyF6:
+	case tcell.KeyF4:
 		a.cycleSort()
+	case tcell.KeyF6:
+		a.renameCurrent()
 	case tcell.KeyF7:
 		a.startSearch()
 	case tcell.KeyF8, tcell.KeyDelete:
@@ -960,6 +962,59 @@ func (a *App) launch(s *session.Session, fork bool) {
 			a.message(Tf("claude_fail", runErr.Error()), true)
 		}
 	}
+}
+
+// renameCurrent sets the selected session's title (as /rename in claude).
+func (a *App) renameCurrent() {
+	e := a.current()
+	if e == nil || e.kind != kSession {
+		return
+	}
+	s := e.s
+	if _, ok := a.running[s.ID]; ok {
+		a.message(T("ren_running"), true)
+		return
+	}
+	th := a.th
+	cur := s.Title
+	if cur == "" {
+		cur = s.DisplayTitle()
+	}
+	f := tview.NewForm().SetItemPadding(0)
+	f.SetBackgroundColor(th.DlgBg)
+	f.SetLabelColor(th.DlgFg).SetFieldBackgroundColor(th.FieldBg).SetFieldTextColor(th.FieldFg).
+		SetButtonBackgroundColor(th.FieldBg).SetButtonTextColor(th.FieldFg)
+	f.SetBorder(true).SetBorderColor(th.DlgFg)
+	f.SetDrawFunc(titleDraw(func() (string, tcell.Style) { return strings.TrimSpace(T("ren.title")), style(th.DlgFg, th.DlgBg) }, 2, 1))
+	in := tview.NewInputField().SetLabel(T("ren.label")).SetText(cur).SetFieldWidth(56)
+	f.AddFormItem(in)
+	var closeFn func()
+	save := func() {
+		t := strings.TrimSpace(in.GetText())
+		closeFn()
+		if t == "" || t == s.Title {
+			return
+		}
+		if err := session.Rename(s, t); err != nil {
+			a.message(Tf("ren_fail", err.Error()), true)
+			return
+		}
+		s.Title = t
+		a.refresh(s.ID)
+	}
+	in.SetDoneFunc(func(k tcell.Key) {
+		switch k {
+		case tcell.KeyEnter:
+			save()
+		case tcell.KeyEscape:
+			closeFn()
+		}
+	})
+	f.AddButton(T("save"), save)
+	f.AddButton(T("cancel"), func() { closeFn() })
+	f.SetCancelFunc(func() { closeFn() })
+	f.SetButtonsAlign(tview.AlignCenter)
+	closeFn = a.openDialog(center(f, 72, 7), f)
 }
 
 func (a *App) trashDir() string { return filepath.Join(config.DataDir(), "trash") }

@@ -352,3 +352,36 @@ func oneLine(s string, max int) string {
 func Under(p, dir string) bool {
 	return p == dir || dir == "/" || strings.HasPrefix(p, dir+"/")
 }
+
+// Rename gives the session a custom title the way Claude Code's /rename does:
+// it appends a custom-title line to the transcript (the last one wins).
+func Rename(s *Session, title string) error {
+	b, err := json.Marshal(struct {
+		Type        string `json:"type"`
+		CustomTitle string `json:"customTitle"`
+		SessionID   string `json:"sessionId"`
+	}{"custom-title", title, s.ID})
+	if err != nil {
+		return err
+	}
+	f, err := os.OpenFile(s.Path, os.O_WRONLY|os.O_APPEND, 0)
+	if err != nil {
+		return err
+	}
+	// Never glue the line to an unterminated last line.
+	if st, err := f.Stat(); err == nil && st.Size() > 0 {
+		last := make([]byte, 1)
+		if r, err := os.Open(s.Path); err == nil {
+			r.ReadAt(last, st.Size()-1)
+			r.Close()
+		}
+		if last[0] != '\n' {
+			b = append([]byte{'\n'}, b...)
+		}
+	}
+	if _, err := f.Write(append(b, '\n')); err != nil {
+		f.Close()
+		return err
+	}
+	return f.Close()
+}

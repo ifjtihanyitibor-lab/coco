@@ -41,6 +41,7 @@ var texts = map[string][2]string{
 	"mi.resume":     {"Resume", "Folytatás"},
 	"mi.fork":       {"Fork", "Elágaztatás"},
 	"mi.preview":    {"Preview", "Előnézet"},
+	"mi.rename":     {"Rename", "Átnevezés"},
 	"mi.search":     {"Search", "Keresés"},
 	"mi.delete":     {"Delete", "Törlés"},
 	"mi.quit":       {"Quit", "Kilépés"},
@@ -56,6 +57,7 @@ var texts = map[string][2]string{
 	"k.preview": {"Preview", "Előnézet"},
 	"k.fork":    {"Fork", "Elágaz"},
 	"k.sort":    {"Sort", "Rendez"},
+	"k.rename":  {"Rename", "Átnevez"},
 	"k.search":  {"Search", "Keres"},
 	"k.delete":  {"Delete", "Töröl"},
 	"k.menu":    {"Menu", "Menü"},
@@ -98,9 +100,13 @@ var texts = map[string][2]string{
 	"del_q":       {"Delete this session?\n\n%s\n\nIt is moved to\n%s", "Törlöd ezt a sessiont?\n\n%s\n\nÁtkerül ide:\n%s"},
 	"del_running": {"A running session cannot be deleted.", "Futó session nem törölhető."},
 	"del_fail":    {"Delete failed:\n%s", "A törlés nem sikerült:\n%s"},
+	"ren_running": {"A running session cannot be renamed:\nuse /rename in its claude.", "Futó session nem nevezhető át:\nhasználd a /rename parancsot a claude-ban."},
+	"ren_fail":    {"Rename failed:\n%s", "Az átnevezés nem sikerült:\n%s"},
 	"save_fail":   {"Could not save the settings:\n%s", "A beállítások mentése nem sikerült:\n%s"},
 
 	// settings
+	"ren.title":      {" Rename session ", " Session átnevezése "},
+	"ren.label":      {"Title ", "Cím "},
 	"s.title":        {" Settings ", " Beállítások "},
 	"s.lang":         {"Language", "Nyelv"},
 	"s.theme":        {"Theme", "Téma"},
@@ -182,11 +188,13 @@ const helpEN = `[::b]Panel[::-]
   Enter                    resume, Tab/Esc back to the panel
 
 [::b]Function keys[::-]
-  F1  help and about       F6  sort: date, name, turns, size
+  F1  help and about       F6  rename the session
   F2  tree / flat list     F7  search (also /), Esc clears
   F3  preview              F8  delete (to the trash)
-  F5  fork (new id)        F9  menu
-  r   rescan               F10 quit (also q)
+  F4  sort: date, name,    F9  menu
+      turns, size
+  F5  fork (new id)        F10 quit (also q)
+  r   rescan
   Esc then 1..9, 0         F1..F10 (when the terminal keeps the F keys)
 
 [::b]Tree / flat[::-]
@@ -207,11 +215,13 @@ const helpHU = `[::b]Panel[::-]
   Enter                    folytatás, Tab/Esc vissza a panelre
 
 [::b]Funkcióbillentyűk[::-]
-  F1  súgó és névjegy      F6  rendezés: dátum, név, kör, méret
+  F1  súgó és névjegy      F6  session átnevezése
   F2  fa / lapos lista     F7  keresés (/ is), Esc törli
   F3  előnézet             F8  törlés (lomtárba)
-  F5  elágaztatás (új id)  F9  menü
-  r   újraolvasás          F10 kilépés (q is)
+  F4  rendezés: dátum,     F9  menü
+      név, kör, méret
+  F5  elágaztatás (új id)  F10 kilépés (q is)
+  r   újraolvasás
   Esc, utána 1..9, 0       F1..F10 (ha a terminál elveszi az F-billentyűket)
 
 [::b]Fa / lapos lista[::-]

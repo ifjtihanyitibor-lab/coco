@@ -41,10 +41,10 @@ func (a *App) menus() []menu {
 					a.toggleView()
 				}
 			}},
-			{radio(sortIs("date"), T("mi.sort.date")), "F6", func() { a.setSort("date") }},
-			{radio(sortIs("name"), T("mi.sort.name")), "F6", func() { a.setSort("name") }},
-			{radio(sortIs("turns"), T("mi.sort.turns")), "F6", func() { a.setSort("turns") }},
-			{radio(sortIs("size"), T("mi.sort.size")), "F6", func() { a.setSort("size") }},
+			{radio(sortIs("date"), T("mi.sort.date")), "F4", func() { a.setSort("date") }},
+			{radio(sortIs("name"), T("mi.sort.name")), "F4", func() { a.setSort("name") }},
+			{radio(sortIs("turns"), T("mi.sort.turns")), "F4", func() { a.setSort("turns") }},
+			{radio(sortIs("size"), T("mi.sort.size")), "F4", func() { a.setSort("size") }},
 			{plain(T("mi.rescan")), "r", a.rescan},
 			{plain(T("mi.home")), "", func() {
 				h, _ := os.UserHomeDir()
@@ -56,6 +56,7 @@ func (a *App) menus() []menu {
 			{plain(T("mi.resume")), "Enter", func() { a.openCurrent(false) }},
 			{plain(T("mi.fork")), "F5", func() { a.openCurrent(true) }},
 			{plain(T("mi.preview")), "F3", a.toggleZoom},
+			{plain(T("mi.rename")), "F6", a.renameCurrent},
 			{plain(T("mi.search")), "F7", a.startSearch},
 			{plain(T("mi.delete")), "F8", a.deleteCurrent},
 			{plain(T("mi.quit")), "F10", a.app.Stop},
