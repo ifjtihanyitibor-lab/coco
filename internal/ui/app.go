@@ -630,7 +630,7 @@ func (a *App) drawKeybar(sc tcell.Screen, x, y, w, h int) (int, int, int, int) {
 	if a.cfg.View == "flat" {
 		view = "k.tree"
 	}
-	labels := []string{T("k.help"), T(view), T("k.zoom"), "", T("k.fork"), T("k.sort"), T("k.search"),
+	labels := []string{T("k.help"), T(view), T("k.preview"), "", T("k.fork"), T("k.sort"), T("k.search"),
 		T("k.delete"), T("k.menu"), T("k.quit")}
 	th := a.th
 	slot := w / 10

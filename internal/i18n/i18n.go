@@ -40,27 +40,26 @@ var texts = map[string][2]string{
 	"mi.root":       {"Root directory", "Gyökérkönyvtár"},
 	"mi.resume":     {"Resume", "Folytatás"},
 	"mi.fork":       {"Fork", "Elágaztatás"},
-	"mi.zoom":       {"Zoom preview", "Előnézet nagyítása"},
+	"mi.preview":    {"Preview", "Előnézet"},
 	"mi.search":     {"Search", "Keresés"},
 	"mi.delete":     {"Delete", "Törlés"},
 	"mi.quit":       {"Quit", "Kilépés"},
 	"mi.settings":   {"Settings...", "Beállítások..."},
-	"mi.lang":       {"Magyar nyelv", "English language"},
 	"mi.theme":      {"Next theme", "Következő téma"},
 	"mi.help":       {"Help", "Súgó"},
 	"mi.about":      {"About", "Névjegy"},
 
 	// key bar
-	"k.help":   {"Help", "Súgó"},
-	"k.flat":   {"Flat", "Lista"},
-	"k.tree":   {"Tree", "Fa"},
-	"k.zoom":   {"Zoom", "Nagyít"},
-	"k.fork":   {"Fork", "Elágaz"},
-	"k.sort":   {"Sort", "Rendez"},
-	"k.search": {"Search", "Keres"},
-	"k.delete": {"Delete", "Töröl"},
-	"k.menu":   {"Menu", "Menü"},
-	"k.quit":   {"Quit", "Kilép"},
+	"k.help":    {"Help", "Súgó"},
+	"k.flat":    {"Flat", "Lista"},
+	"k.tree":    {"Tree", "Fa"},
+	"k.preview": {"Preview", "Előnézet"},
+	"k.fork":    {"Fork", "Elágaz"},
+	"k.sort":    {"Sort", "Rendez"},
+	"k.search":  {"Search", "Keres"},
+	"k.delete":  {"Delete", "Töröl"},
+	"k.menu":    {"Menu", "Menü"},
+	"k.quit":    {"Quit", "Kilép"},
 
 	// panel
 	"col.name":   {"Name", "Név"},
@@ -185,7 +184,7 @@ const helpEN = `[::b]Panel[::-]
 [::b]Function keys[::-]
   F1  help and about       F6  sort: date, name, turns, size
   F2  tree / flat list     F7  search (also /), Esc clears
-  F3  zoom the preview     F8  delete (to the trash)
+  F3  preview              F8  delete (to the trash)
   F5  fork (new id)        F9  menu
   r   rescan               F10 quit (also q)
   Esc then 1..9, 0         F1..F10 (when the terminal keeps the F keys)
@@ -210,7 +209,7 @@ const helpHU = `[::b]Panel[::-]
 [::b]Funkcióbillentyűk[::-]
   F1  súgó és névjegy      F6  rendezés: dátum, név, kör, méret
   F2  fa / lapos lista     F7  keresés (/ is), Esc törli
-  F3  előnézet nagyítása   F8  törlés (lomtárba)
+  F3  előnézet             F8  törlés (lomtárba)
   F5  elágaztatás (új id)  F9  menü
   r   újraolvasás          F10 kilépés (q is)
   Esc, utána 1..9, 0       F1..F10 (ha a terminál elveszi az F-billentyűket)

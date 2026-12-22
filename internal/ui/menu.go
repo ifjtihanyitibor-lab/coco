@@ -55,21 +55,13 @@ func (a *App) menus() []menu {
 		{T("menu.session"), []menuItem{
 			{plain(T("mi.resume")), "Enter", func() { a.openCurrent(false) }},
 			{plain(T("mi.fork")), "F5", func() { a.openCurrent(true) }},
-			{plain(T("mi.zoom")), "F3", a.toggleZoom},
+			{plain(T("mi.preview")), "F3", a.toggleZoom},
 			{plain(T("mi.search")), "F7", a.startSearch},
 			{plain(T("mi.delete")), "F8", a.deleteCurrent},
 			{plain(T("mi.quit")), "F10", a.app.Stop},
 		}},
 		{T("menu.options"), []menuItem{
 			{plain(T("mi.settings")), "", a.showSettings},
-			{plain(T("mi.lang")), "", func() {
-				if a.cfg.Lang == "hu" {
-					a.cfg.Lang = "en"
-				} else {
-					a.cfg.Lang = "hu"
-				}
-				a.applyConfig()
-			}},
 			{plain(T("mi.theme")), "", func() {
 				next := themeNames[0]
 				for i, n := range themeNames {
