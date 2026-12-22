@@ -33,8 +33,10 @@ func phosphor(bright, normal, dim tcell.Color) Theme {
 
 var themes = map[string]Theme{
 	"midnight": {
-		Bg: tcell.ColorNavy, Fg: tcell.ColorAqua, Dir: tcell.ColorWhite, Header: tcell.ColorYellow,
-		Border: tcell.ColorAqua, Dim: tcell.ColorTeal, Running: tcell.ColorYellow, User: tcell.ColorYellow,
+		// mc's default skin: light gray on blue, white directories, yellow
+		// column headers, gray for the less important.
+		Bg: tcell.ColorNavy, Fg: tcell.ColorSilver, Dir: tcell.ColorWhite, Header: tcell.ColorYellow,
+		Border: tcell.ColorSilver, Dim: tcell.ColorGray, Running: tcell.ColorYellow, User: tcell.ColorYellow,
 		Title: tcell.ColorWhite,
 		CurBg: tcell.ColorTeal, CurFg: tcell.ColorBlack,
 		MenuBg: tcell.ColorTeal, MenuFg: tcell.ColorBlack, MenuSelBg: tcell.ColorBlack, MenuSelFg: tcell.ColorWhite,
