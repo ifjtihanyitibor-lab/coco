@@ -1002,13 +1002,15 @@ func (a *App) renameCurrent() {
 		s.Title = t
 		a.refresh(s.ID)
 	}
-	in.SetDoneFunc(func(k tcell.Key) {
-		switch k {
-		case tcell.KeyEnter:
+	// Enter is caught before the input field sees it: otherwise the form's
+	// own handler, run after save closed the dialog, moves the focus to the
+	// (removed) Save button and the panel stops getting keys.
+	f.SetInputCapture(func(ev *tcell.EventKey) *tcell.EventKey {
+		if ev.Key() == tcell.KeyEnter && in.HasFocus() {
 			save()
-		case tcell.KeyEscape:
-			closeFn()
+			return nil
 		}
+		return ev
 	})
 	f.AddButton(T("save"), save)
 	f.AddButton(T("cancel"), func() { closeFn() })
