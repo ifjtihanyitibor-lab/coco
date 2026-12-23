@@ -1,5 +1,14 @@
 # What's new
 
+## 0.3.5 (2026-12-23)
+
+- New session in any directory: `n` or Ins (also Session > New session...)
+  asks for a directory, offering the selected one, and starts `claude` there.
+  Afterwards the panel shows that directory with the new session selected.
+- On a directory, fork (F5), rename (F6) and delete (F8) do nothing: their
+  key labels are blank and the menu shows them dimmed. F5 used to open the
+  directory.
+
 ## 0.3.4 (2026-12-22)
 
 - Fix: after the rename dialog (F6) was closed with Enter, the panel lost the

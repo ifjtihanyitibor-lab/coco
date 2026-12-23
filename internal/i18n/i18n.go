@@ -40,6 +40,7 @@ var texts = map[string][2]string{
 	"mi.root":       {"Root directory", "Gyökérkönyvtár"},
 	"mi.resume":     {"Resume", "Folytatás"},
 	"mi.fork":       {"Fork", "Elágaztatás"},
+	"mi.new":        {"New session...", "Új session..."},
 	"mi.preview":    {"Preview", "Előnézet"},
 	"mi.rename":     {"Rename", "Átnevezés"},
 	"mi.search":     {"Search", "Keresés"},
@@ -102,11 +103,15 @@ var texts = map[string][2]string{
 	"del_fail":    {"Delete failed:\n%s", "A törlés nem sikerült:\n%s"},
 	"ren_running": {"A running session cannot be renamed:\nuse /rename in its claude.", "Futó session nem nevezhető át:\nhasználd a /rename parancsot a claude-ban."},
 	"ren_fail":    {"Rename failed:\n%s", "Az átnevezés nem sikerült:\n%s"},
+	"new_nodir":   {"No such directory:\n%s", "Nincs ilyen könyvtár:\n%s"},
 	"save_fail":   {"Could not save the settings:\n%s", "A beállítások mentése nem sikerült:\n%s"},
 
 	// settings
 	"ren.title":      {" Rename session ", " Session átnevezése "},
 	"ren.label":      {"Title ", "Cím "},
+	"new.title":      {" New session ", " Új session "},
+	"new.label":      {"Directory ", "Könyvtár "},
+	"new.start":      {"Start", "Indítás"},
 	"s.title":        {" Settings ", " Beállítások "},
 	"s.lang":         {"Language", "Nyelv"},
 	"s.theme":        {"Theme", "Téma"},
@@ -194,7 +199,7 @@ const helpEN = `[::b]Panel[::-]
   F4  sort: date, name,    F9  menu
       turns, size
   F5  fork (new id)        F10 quit (also q)
-  r   rescan
+  r   rescan               n, Ins  new session in a directory
   Esc then 1..9, 0         F1..F10 (when the terminal keeps the F keys)
 
 [::b]Tree / flat[::-]
@@ -221,7 +226,7 @@ const helpHU = `[::b]Panel[::-]
   F4  rendezés: dátum,     F9  menü
       név, kör, méret
   F5  elágaztatás (új id)  F10 kilépés (q is)
-  r   újraolvasás
+  r   újraolvasás          n, Ins  új session egy könyvtárban
   Esc, utána 1..9, 0       F1..F10 (ha a terminál elveszi az F-billentyűket)
 
 [::b]Fa / lapos lista[::-]

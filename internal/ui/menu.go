@@ -11,7 +11,7 @@ import (
 
 type menuItem struct {
 	label, key string
-	action     func()
+	action     func() // nil: not applicable here, shown dimmed
 }
 
 type menu struct {
@@ -28,6 +28,13 @@ func (a *App) menus() []menu {
 	}
 	plain := func(s string) string { return "  " + s }
 	flat := a.cfg.View == "flat"
+	onSess := a.onSession()
+	off := func(it menuItem, disabled bool) menuItem {
+		if disabled {
+			it.action = nil
+		}
+		return it
+	}
 	sortIs := func(s string) bool { return a.cfg.Sort == s || (s == "date" && a.cfg.Sort == "") }
 	return []menu{
 		{T("menu.panel"), []menuItem{
@@ -53,12 +60,13 @@ func (a *App) menus() []menu {
 			{plain(T("mi.root")), "", func() { a.chdir("/") }},
 		}},
 		{T("menu.session"), []menuItem{
-			{plain(T("mi.resume")), "Enter", func() { a.openCurrent(false) }},
-			{plain(T("mi.fork")), "F5", func() { a.openCurrent(true) }},
+			off(menuItem{plain(T("mi.resume")), "Enter", func() { a.openCurrent(false) }}, !onSess),
+			off(menuItem{plain(T("mi.fork")), "F5", func() { a.openCurrent(true) }}, !onSess),
+			{plain(T("mi.new")), "n", a.newSession},
 			{plain(T("mi.preview")), "F3", a.toggleZoom},
-			{plain(T("mi.rename")), "F6", a.renameCurrent},
+			off(menuItem{plain(T("mi.rename")), "F6", a.renameCurrent}, !onSess),
 			{plain(T("mi.search")), "F7", a.startSearch},
-			{plain(T("mi.delete")), "F8", a.deleteCurrent},
+			off(menuItem{plain(T("mi.delete")), "F8", a.deleteCurrent}, !onSess),
 			{plain(T("mi.quit")), "F10", a.app.Stop},
 		}},
 		{T("menu.options"), []menuItem{
@@ -106,7 +114,12 @@ func (a *App) openMenu(i int) {
 		text := it.label + strings.Repeat(" ", lw-len([]rune(it.label))+3) +
 			fmt.Sprintf("%*s", kw, it.key) + " "
 		action := it.action
-		list.AddItem(tview.Escape(text), "", 0, func() {
+		label := tview.Escape(text)
+		if action == nil {
+			label = "[" + tag(th.Dim) + "]" + label + "[-]"
+			action = func() {}
+		}
+		list.AddItem(label, "", 0, func() {
 			a.closeMenu()
 			action()
 		})

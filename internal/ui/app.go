@@ -632,6 +632,9 @@ func (a *App) drawKeybar(sc tcell.Screen, x, y, w, h int) (int, int, int, int) {
 	}
 	labels := []string{T("k.help"), T(view), T("k.preview"), T("k.sort"), T("k.fork"), T("k.rename"), T("k.search"),
 		T("k.delete"), T("k.menu"), T("k.quit")}
+	if !a.onSession() { // F5 fork, F6 rename, F8 delete
+		labels[4], labels[5], labels[7] = "", "", ""
+	}
 	th := a.th
 	slot := w / 10
 	for i, l := range labels {
@@ -773,6 +776,8 @@ func (a *App) panelKeys(ev *tcell.EventKey) *tcell.EventKey {
 		}
 	case tcell.KeyCtrlR:
 		a.rescan()
+	case tcell.KeyInsert:
+		a.newSession()
 	case tcell.KeyRune:
 		switch ev.Rune() {
 		case 'q':
@@ -785,6 +790,8 @@ func (a *App) panelKeys(ev *tcell.EventKey) *tcell.EventKey {
 			a.goUp()
 		case 'l':
 			a.openCurrent(false)
+		case 'n':
+			a.newSession()
 		default:
 			return ev
 		}
@@ -895,9 +902,16 @@ func (a *App) rescan() {
 	a.refresh(key)
 }
 
+// onSession reports whether a session is selected: fork, rename and delete
+// apply only to sessions.
+func (a *App) onSession() bool {
+	e := a.current()
+	return e != nil && e.kind == kSession
+}
+
 func (a *App) openCurrent(fork bool) {
 	e := a.current()
-	if e == nil {
+	if e == nil || (fork && e.kind != kSession) {
 		return
 	}
 	switch e.kind {
@@ -937,31 +951,109 @@ func (a *App) launch(s *session.Session, fork bool) {
 	if fork {
 		args = append(args, "--fork-session")
 	}
-	args = append(args, strings.Fields(a.cfg.ExtraArgs)...)
-	var runErr error
-	a.app.Suspend(func() {
-		fmt.Printf("coco: cd %s && claude %s\n", s.Cwd, strings.Join(args, " "))
-		// Catch SIGINT/SIGQUIT so a Ctrl-C meant for claude cannot kill the
-		// browser; catching (unlike ignoring) is not inherited by claude.
-		sig := make(chan os.Signal, 1)
-		signal.Notify(sig, os.Interrupt, syscall.SIGQUIT)
-		cmd := exec.Command(a.claude, args...)
-		cmd.Dir = s.Cwd
-		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-		runErr = cmd.Run()
-		signal.Stop(sig)
-	})
+	err := a.runClaude(s.Cwd, args)
 	a.reload()
 	if fork {
 		a.refresh("")
 	} else {
 		a.refresh(s.ID)
 	}
-	if runErr != nil {
-		if _, ok := runErr.(*exec.ExitError); !ok {
-			a.message(Tf("claude_fail", runErr.Error()), true)
+	a.claudeError(err)
+}
+
+// runClaude runs claude in dir with the TUI suspended and returns when it exits.
+func (a *App) runClaude(dir string, args []string) error {
+	args = append(args, strings.Fields(a.cfg.ExtraArgs)...)
+	var runErr error
+	a.app.Suspend(func() {
+		fmt.Printf("coco: cd %s && claude %s\n", dir, strings.Join(args, " "))
+		// Catch SIGINT/SIGQUIT so a Ctrl-C meant for claude cannot kill the
+		// browser; catching (unlike ignoring) is not inherited by claude.
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, os.Interrupt, syscall.SIGQUIT)
+		cmd := exec.Command(a.claude, args...)
+		cmd.Dir = dir
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+		runErr = cmd.Run()
+		signal.Stop(sig)
+	})
+	return runErr
+}
+
+// claudeError reports a claude that could not start (its own exit codes are not errors here).
+func (a *App) claudeError(err error) {
+	if err == nil {
+		return
+	}
+	if _, ok := err.(*exec.ExitError); !ok {
+		a.message(Tf("claude_fail", err.Error()), true)
+	}
+}
+
+// newDir is the directory a new session is offered in: the selected
+// directory, the selected session's directory, or the current one.
+func (a *App) newDir() string {
+	if e := a.current(); e != nil {
+		switch e.kind {
+		case kDir:
+			return e.path
+		case kSession:
+			return e.s.Cwd
 		}
 	}
+	return a.dir
+}
+
+// newSession asks for a directory and starts a new claude session in it.
+func (a *App) newSession() {
+	th := a.th
+	f := tview.NewForm().SetItemPadding(0)
+	f.SetBackgroundColor(th.DlgBg)
+	f.SetLabelColor(th.DlgFg).SetFieldBackgroundColor(th.FieldBg).SetFieldTextColor(th.FieldFg).
+		SetButtonBackgroundColor(th.FieldBg).SetButtonTextColor(th.FieldFg)
+	f.SetBorder(true).SetBorderColor(th.DlgFg)
+	f.SetDrawFunc(titleDraw(func() (string, tcell.Style) { return strings.TrimSpace(T("new.title")), style(th.DlgFg, th.DlgBg) }, 2, 1))
+	in := tview.NewInputField().SetLabel(T("new.label")).SetText(tildify(a.newDir())).SetFieldWidth(56)
+	f.AddFormItem(in)
+	var closeFn func()
+	start := func() {
+		d := expandHome(strings.TrimSpace(in.GetText()))
+		if d == "" {
+			return
+		}
+		d, _ = filepath.Abs(d)
+		closeFn() // first: a message would replace the dialog page
+		if st, err := os.Stat(d); err != nil || !st.IsDir() {
+			a.message(Tf("new_nodir", d), true)
+			return
+		}
+		err := a.runClaude(d, nil)
+		a.reload()
+		// Show the directory with its newest session (the one just made).
+		a.dir = d
+		key := ""
+		for _, s := range a.sessions { // newest first
+			if s.Cwd == d {
+				key = s.ID
+				break
+			}
+		}
+		a.refresh(key)
+		a.claudeError(err)
+	}
+	// Enter is caught before the input field: see renameCurrent.
+	f.SetInputCapture(func(ev *tcell.EventKey) *tcell.EventKey {
+		if ev.Key() == tcell.KeyEnter && in.HasFocus() {
+			start()
+			return nil
+		}
+		return ev
+	})
+	f.AddButton(T("new.start"), start)
+	f.AddButton(T("cancel"), func() { closeFn() })
+	f.SetCancelFunc(func() { closeFn() })
+	f.SetButtonsAlign(tview.AlignCenter)
+	closeFn = a.openDialog(center(f, 72, 7), f)
 }
 
 // renameCurrent sets the selected session's title (as /rename in claude).
@@ -1085,6 +1177,16 @@ func truncate(s string, max int) string {
 		return string(r[:max]) + " …"
 	}
 	return s
+}
+
+// expandHome turns a leading ~ into the home directory.
+func expandHome(p string) string {
+	if p == "~" || strings.HasPrefix(p, "~/") {
+		if h, err := os.UserHomeDir(); err == nil {
+			return h + p[1:]
+		}
+	}
+	return p
 }
 
 func tildify(p string) string {

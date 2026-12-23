@@ -83,7 +83,10 @@ function key bar.
 | F8, Del | delete: moves the transcript to `~/.local/share/coco/trash` |
 | F9 | menu |
 | F10, q | quit |
+| n, Ins | new session: asks for a directory (default: the selected one), runs `claude` there |
 | r, Ctrl-R | rescan |
+
+F5, F6 and F8 apply only to sessions: on a directory they do nothing and their labels are blank.
 
 `*` marks a session that is open right now in another claude process; resuming it asks first.
 Turns = real user prompts in the session.
