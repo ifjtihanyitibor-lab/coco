@@ -75,7 +75,7 @@ function key bar.
 | Shift+PgUp/PgDn/Home/End | scroll the preview from the panel |
 | F1 | help and about |
 | F2 | tree / flat list (flat: every session below the current directory) |
-| F3 | full-screen preview |
+| F3 | view: the preview full screen |
 | F4 | sort: date, name, turns, size |
 | F5 | resume as a fork (`--fork-session`, new session id) |
 | F6 | rename the session (same as `/rename` in claude; not while it is running) |

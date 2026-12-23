@@ -41,7 +41,7 @@ var texts = map[string][2]string{
 	"mi.resume":     {"Resume", "Folytatás"},
 	"mi.fork":       {"Fork", "Elágaztatás"},
 	"mi.new":        {"New session...", "Új session..."},
-	"mi.preview":    {"Preview", "Előnézet"},
+	"mi.preview":    {"View", "Nézet"},
 	"mi.rename":     {"Rename", "Átnevezés"},
 	"mi.search":     {"Search", "Keresés"},
 	"mi.delete":     {"Delete", "Törlés"},
@@ -55,7 +55,7 @@ var texts = map[string][2]string{
 	"k.help":    {"Help", "Súgó"},
 	"k.flat":    {"Flat", "Lista"},
 	"k.tree":    {"Tree", "Fa"},
-	"k.preview": {"Preview", "Előnézet"},
+	"k.preview": {"View", "Nézet"},
 	"k.fork":    {"Fork", "Elágaz"},
 	"k.sort":    {"Sort", "Rendez"},
 	"k.rename":  {"Rename", "Átnevez"},
@@ -195,7 +195,7 @@ const helpEN = `[::b]Panel[::-]
 [::b]Function keys[::-]
   F1  help and about       F6  rename the session
   F2  tree / flat list     F7  search (also /), Esc clears
-  F3  preview              F8  delete (to the trash)
+  F3  view (full screen)   F8  delete (to the trash)
   F4  sort: date, name,    F9  menu
       turns, size
   F5  fork (new id)        F10 quit (also q)
@@ -222,7 +222,7 @@ const helpHU = `[::b]Panel[::-]
 [::b]Funkcióbillentyűk[::-]
   F1  súgó és névjegy      F6  session átnevezése
   F2  fa / lapos lista     F7  keresés (/ is), Esc törli
-  F3  előnézet             F8  törlés (lomtárba)
+  F3  nézet (teljes kép)   F8  törlés (lomtárba)
   F4  rendezés: dátum,     F9  menü
       név, kör, méret
   F5  elágaztatás (új id)  F10 kilépés (q is)

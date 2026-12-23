@@ -1,5 +1,9 @@
 # What's new
 
+## 0.3.6 (2026-12-23)
+
+- F3 is called View (Nézet), as in Midnight Commander.
+
 ## 0.3.5 (2026-12-23)
 
 - New session in any directory: `n` or Ins (also Session > New session...)
