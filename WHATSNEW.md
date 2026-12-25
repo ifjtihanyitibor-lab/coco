@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- License: GNU GPL version 3 or later (`LICENSE`). Release archives and the
+  `.deb` also carry `THIRD_PARTY_LICENSES`, the licenses of the compiled-in
+  Go modules.
 - Installer (`install.sh`): if `~/.local/bin` is not on the PATH, it adds it
   to the login shell's startup file: `~/.zshrc` for zsh (the macOS default),
   `~/.bash_profile` (macOS) or `~/.bashrc` for bash, `config.fish` for fish,

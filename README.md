@@ -111,3 +111,20 @@ confirm before resuming a running session, menu bar always visible, clock, extra
 The transcript format is internal to Claude Code and undocumented. The parser skips what it does not
 know; if a Claude Code update changes the format, titles or previews may go missing, but listing and
 resume rely only on `cwd` and the file name.
+
+## License
+
+Copyright (C) 2026 Tihanyi Tibor
+
+Conversation Commander is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, either version 3 of the License,
+or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See [LICENSE](LICENSE) for the full text.
+
+Anyone who distributes coco, changed or not, has to pass it on under the same license, with its source
+code. Every release archive and `.deb` also carries `THIRD_PARTY_LICENSES`: the licenses (MIT, BSD,
+Apache-2.0) of the Go modules compiled into the binary.
+
+Claude and Claude Code are trademarks of Anthropic. Conversation Commander is an independent project, not
+made, endorsed or supported by Anthropic.

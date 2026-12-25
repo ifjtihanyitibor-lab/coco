@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Tihanyi Tibor
+
 // Conversation Commander (command: coco): a Midnight Commander style browser for Claude Code sessions.
 // Walk the directory tree, see which sessions were started where, preview
 // them, and press Enter to run `claude --resume` in the right directory.

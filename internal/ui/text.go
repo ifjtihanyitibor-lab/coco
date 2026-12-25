@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Tihanyi Tibor
+
 package ui
 
 import "github.com/ifjtihanyitibor-lab/coco/internal/i18n"

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Tihanyi Tibor
+
 // Package ui is the Norton Commander style terminal interface.
 package ui
 

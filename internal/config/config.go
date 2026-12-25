@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Tihanyi Tibor
+
 // Package config loads and saves coco's settings.
 package config
 

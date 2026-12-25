@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Tihanyi Tibor
+
 // Package session reads Claude Code's session transcripts (~/.claude/projects/*/*.jsonl).
 // The format is internal to Claude Code and undocumented: every field is
 // optional here and unknown line types are skipped.

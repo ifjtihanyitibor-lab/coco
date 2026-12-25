@@ -3,6 +3,11 @@
 version: 2
 project_name: coco
 
+before:
+  hooks:
+    # license texts of the compiled-in modules, shipped next to the binary
+    - ./scripts/third-party-licenses.sh build/THIRD_PARTY_LICENSES
+
 builds:
   - main: ./cmd/coco
     env: [CGO_ENABLED=0]
@@ -15,6 +20,12 @@ archives:
   # No version in the name, so .../releases/latest/download/<name> always works (install.sh).
   - formats: [tar.gz]
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - WHATSNEW.md
+      - src: build/THIRD_PARTY_LICENSES
+        dst: THIRD_PARTY_LICENSES
 
 checksum:
   name_template: checksums.txt
@@ -22,11 +33,17 @@ checksum:
 nfpms:
   - file_name_template: "{{ .ProjectName }}_{{ .Arch }}"
     formats: [deb]
-    maintainer: "ifjtihanyitibor-lab <ifjtihanyitibor-lab@users.noreply.github.com>"
+    maintainer: "Tihanyi Tibor <241595227+ifjtihanyitibor-lab@users.noreply.github.com>"
     homepage: https://github.com/ifjtihanyitibor-lab/coco
     description: Conversation Commander, a Midnight Commander style browser for Claude Code sessions.
     section: utils
+    license: GPL-3.0-or-later
     bindir: /usr/bin
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/coco/copyright
+      - src: build/THIRD_PARTY_LICENSES
+        dst: /usr/share/doc/coco/THIRD_PARTY_LICENSES
 
 homebrew_casks:
   - name: coco

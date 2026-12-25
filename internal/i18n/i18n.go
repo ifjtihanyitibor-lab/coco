@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Tihanyi Tibor
+
 // Package i18n holds the English and Hungarian UI texts.
 package i18n
 
