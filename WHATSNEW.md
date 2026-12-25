@@ -1,5 +1,13 @@
 # What's new
 
+## Unreleased
+
+- Installer (`install.sh`): if `~/.local/bin` is not on the PATH, it adds it
+  to the login shell's startup file: `~/.zshrc` for zsh (the macOS default),
+  `~/.bash_profile` (macOS) or `~/.bashrc` for bash, `config.fish` for fish,
+  `~/.profile` otherwise. Only once; `COCO_NO_MODIFY_PATH=1` just prints the
+  line. It used to suggest `~/.profile`, which zsh does not read.
+
 ## 0.3.6 (2026-12-23)
 
 - F3 is called View (Nézet), as in Midnight Commander.

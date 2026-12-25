@@ -5,6 +5,7 @@
 #
 # COCO_VERSION=v0.1.0   install that release instead of the latest
 # COCO_BIN_DIR=/path    install there (default ~/.local/bin)
+# COCO_NO_MODIFY_PATH=1 do not add the directory to your shell's PATH, only say how
 # GITHUB_TOKEN=...      download through the API, for a private repository
 #                       (e.g. GITHUB_TOKEN=$(gh auth token) sh install.sh)
 #
@@ -75,7 +76,29 @@ install -m 755 "$tmp/coco" "$BIN_DIR/coco"
 [ "$os" = darwin ] && xattr -d com.apple.quarantine "$BIN_DIR/coco" 2>/dev/null || true
 
 echo "coco: installed $("$BIN_DIR/coco" -version) to $BIN_DIR/coco"
+# Put BIN_DIR on the PATH of the user's login shell (once), unless asked not to.
 case ":$PATH:" in
-*":$BIN_DIR:"*) ;;
-*) echo "coco: add $BIN_DIR to your PATH, e.g. echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.profile" ;;
+*":$BIN_DIR:"*) exit 0 ;;
 esac
+dir=$BIN_DIR
+case $BIN_DIR in "$HOME"/*) dir="\$HOME${BIN_DIR#"$HOME"}" ;; esac
+case $(basename "${SHELL:-sh}") in
+zsh) rc=$HOME/.zshrc line="export PATH=\"$dir:\$PATH\"" ;;
+bash)
+	if [ "$os" = darwin ]; then rc=$HOME/.bash_profile; else rc=$HOME/.bashrc; fi
+	line="export PATH=\"$dir:\$PATH\""
+	;;
+fish) rc=$HOME/.config/fish/config.fish line="fish_add_path $dir" ;;
+*) rc=$HOME/.profile line="export PATH=\"$dir:\$PATH\"" ;;
+esac
+if [ -n "${COCO_NO_MODIFY_PATH:-}" ]; then
+	echo "coco: $BIN_DIR is not on your PATH; add this line to $rc:"
+	echo "  $line"
+	exit 0
+fi
+if ! grep -qsF "$line" "$rc"; then
+	mkdir -p "$(dirname "$rc")"
+	printf '\n# added by the coco installer\n%s\n' "$line" >>"$rc"
+	echo "coco: added $BIN_DIR to your PATH in $rc"
+fi
+echo "coco: open a new terminal (or run: exec $(basename "${SHELL:-sh}")), then start it with: coco"

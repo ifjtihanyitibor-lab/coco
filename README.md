@@ -11,7 +11,9 @@ One static binary, no runtime dependencies: runs on any Linux (Debian, Ubuntu, M
 
 Linux and macOS, amd64 and arm64. Pick one:
 
-**Script** (any Linux, macOS): downloads the latest release to `~/.local/bin`, checks its checksum.
+**Script** (any Linux, macOS): downloads the latest release to `~/.local/bin`, checks its checksum and,
+if that directory is not on your PATH yet, adds it to your shell's startup file (`~/.zshrc` on macOS;
+`~/.bashrc`, fish `config.fish` or `~/.profile` elsewhere). `COCO_NO_MODIFY_PATH=1` only prints the line.
 
     curl -fsSL https://raw.githubusercontent.com/ifjtihanyitibor-lab/coco/main/install.sh | sh
 
@@ -104,7 +106,7 @@ confirm before resuming a running session, menu bar always visible, clock, extra
   `cwd` field inside, not from the folder name (that encoding is lossy: `/` and `-` both become `-`).
   Title: `custom-title` (set with `/rename`) > `ai-title` > `summary` > first prompt.
 - `~/.claude/sessions/<pid>.json`: running claude processes (pid alive and its cmdline contains "claude").
-- `$CLAUDE_CONFIG_DIR` replaces `~/.claude`; `$COCO_CLAUDE` sets the claude binary (default: from PATH; the old `$COCO_CLAUDE` works too).
+- `$CLAUDE_CONFIG_DIR` replaces `~/.claude`; `$COCO_CLAUDE` sets the claude binary (default: from PATH; the old `$CCMC_CLAUDE` works too).
 
 The transcript format is internal to Claude Code and undocumented. The parser skips what it does not
 know; if a Claude Code update changes the format, titles or previews may go missing, but listing and
