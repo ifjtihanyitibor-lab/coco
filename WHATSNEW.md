@@ -1,6 +1,6 @@
 # What's new
 
-## Unreleased
+## 0.3.7 (2026-12-25)
 
 - License: GNU GPL version 3 or later (`LICENSE`). Release archives and the
   `.deb` also carry `THIRD_PARTY_LICENSES`, the licenses of the compiled-in
