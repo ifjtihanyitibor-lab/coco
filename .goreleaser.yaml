@@ -1,4 +1,4 @@
-# Release: push a tag (git tag v0.1.0 && git push --tags); .github/workflows/release.yml runs this.
+# Release: push a tag (git tag v0.1.0 && git push --tags); .github/workflows/release.yaml runs this.
 # Local dry run: goreleaser release --snapshot --clean
 version: 2
 project_name: coco
