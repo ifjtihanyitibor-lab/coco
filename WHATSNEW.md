@@ -1,5 +1,16 @@
 # What's new
 
+## 0.3.8 (2026-12-29)
+
+- Fix (#1): a directory without sessions disappeared from the tree once you
+  left it, so you could not walk back to it and start a session there, e.g. on
+  a machine where Claude Code was never used. The start directory, the home
+  directory and the directory of a newly started session now always stay in
+  the tree (with 0 sessions).
+- coco now always starts in the directory you asked for (current, last used,
+  home or the argument), even if no session was started there; it used to jump
+  to the directory that holds all sessions.
+
 ## 0.3.7 (2026-12-25)
 
 - License: GNU GPL version 3 or later (`LICENSE`). Release archives and the

@@ -57,6 +57,7 @@ type App struct {
 	cfgPath      string
 	root, claude string
 	dir          string
+	anchors      []string // directories kept in the tree even without sessions
 	filter       string
 	searching    bool
 	menuOpen     int // index of the open menu, -1 if none
@@ -89,7 +90,10 @@ func New(cfg *config.Config, cfgPath, root, claude, start string) *App {
 	a.app = tview.NewApplication()
 	a.app.SetInputCapture(a.globalKeys)
 	a.reload()
-	a.dir = a.startDir(start)
+	a.dir = filepath.Clean(start)
+	home, _ := os.UserHomeDir()
+	a.anchor(a.dir)
+	a.anchor(home)
 	a.build("")
 	go a.clock()
 	return a
@@ -115,25 +119,20 @@ func (a *App) reload() {
 	a.running = session.Running(a.root)
 }
 
-// startDir: the requested directory if any session lives under it, otherwise
-// the deepest directory that holds all sessions.
-func (a *App) startDir(start string) string {
-	start = filepath.Clean(start)
-	for _, s := range a.sessions {
-		if session.Under(s.Cwd, start) {
-			return start
+// anchor keeps a directory in the tree even if no session was started under
+// it (the start directory, home, a new session's directory): one can always
+// walk back to it and start a session there.
+func (a *App) anchor(d string) {
+	if d == "" {
+		return
+	}
+	d = filepath.Clean(d)
+	for _, x := range a.anchors {
+		if x == d {
+			return
 		}
 	}
-	if len(a.sessions) == 0 {
-		return start
-	}
-	common := a.sessions[0].Cwd
-	for _, s := range a.sessions[1:] {
-		for !session.Under(s.Cwd, common) {
-			common = filepath.Dir(common)
-		}
-	}
-	return common
+	a.anchors = append(a.anchors, d)
 }
 
 // ---------------------------------------------------------------- layout
@@ -333,6 +332,12 @@ func (a *App) buildEntries() []entry {
 		case session.Under(s.Cwd, a.dir):
 			rel := strings.TrimPrefix(strings.TrimPrefix(s.Cwd, a.dir), "/")
 			dirs[strings.SplitN(rel, "/", 2)[0]]++
+		}
+	}
+	for _, d := range a.anchors {
+		if d != a.dir && session.Under(d, a.dir) {
+			rel := strings.TrimPrefix(strings.TrimPrefix(d, a.dir), "/")
+			dirs[strings.SplitN(rel, "/", 2)[0]] += 0
 		}
 	}
 	names := make([]string, 0, len(dirs))
@@ -1031,6 +1036,7 @@ func (a *App) newSession() {
 			return
 		}
 		err := a.runClaude(d, nil)
+		a.anchor(d)
 		a.reload()
 		// Show the directory with its newest session (the one just made).
 		a.dir = d
